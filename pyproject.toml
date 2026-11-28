@@ -4,13 +4,8 @@ version = "0.1.0"
 description = "Índice de exposición multiamenaza de los depósitos del Catastro de Relaves Sernageomin 2025"
 requires-python = ">=3.12"
 dependencies = [
-    "dagster",
-    "dagster-webserver",
-    "dbt-bigquery",
     "fastapi",
     "geopandas",
-    "google-cloud-bigquery",
-    "google-genai",
     "h3>=4",
     "jinja2",
     "numpy",

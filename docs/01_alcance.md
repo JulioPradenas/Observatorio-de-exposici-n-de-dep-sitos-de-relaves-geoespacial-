@@ -11,8 +11,8 @@ Un índice compuesto de **exposición multiamenaza** para cada depósito del Cat
 1. **Exposición, no riesgo de falla.** El índice combina amenaza sísmica, población cercana, cercanía a cursos de agua, magnitud del depósito y estado. No usa datos de estabilidad física (factor de seguridad, diseño validado), así que no estima probabilidad de falla ni lo insinúa.
 2. **Empresas tal como figuran en la fuente pública.** Los nombres y RUT vienen del catastro de Sernageomin sin edición; un lugar alto en el ranking indica exposición del entorno, no mala gestión de la empresa.
 3. **Datos imputados a la vista.** Los depósitos sin magnitud informada se imputan y quedan marcados (`magnitude_imputed`) en API, mapa y ficha.
-4. **Entorno declarado.** Corre en BigQuery Sandbox con orquestación local (Dagster). Proyecto GCP `relaves-516112` sin cuenta de facturación (todo gratis). La arquitectura con Cloud Storage, Cloud Run y Cloud Scheduler es un **diseño documentado, no implementado** (`docs/04_arquitectura.md`).
-5. **Narrativa sin cifras inventadas.** Gemini solo redacta; toda cifra de la ficha sale del registro y se verifica antes de mostrarse.
+4. **Entorno declarado.** Corre 100 % en Databricks Free Edition (Unity Catalog, Lakeflow Declarative Pipelines y Jobs, Databricks Apps), sin cuenta de pago. Las Apps se apagan a las 24 h y el cómputo tiene una cuota diaria. La arquitectura de producción (workspace de pago, Auto Loader, cómputo dedicado) es un **diseño documentado, no implementado** (`docs/04_arquitectura.md`).
+5. **Narrativa sin cifras inventadas.** El modelo de lenguaje (Foundation Model API de Databricks) solo redacta; toda cifra de la ficha sale del registro y se verifica antes de mostrarse.
 
 ## Fuera de alcance
 
@@ -20,12 +20,12 @@ Probabilidad de falla, scraping del Centro Sismológico Nacional, PGA de GEM, im
 
 ## Criterios de aceptación (se verifican en la Task 16)
 
-- [ ] `make rebuild` desde cero termina sin errores.
-- [ ] `uv run pytest` y `dbt build` en verde; CI en verde.
+- [ ] El Job `relaves_weekly` (o `make rebuild`) corre desde cero sin errores.
+- [ ] `uv run pytest` en verde, pipeline Lakeflow con todas sus expectations en verde y CI en verde.
 - [ ] Los 839 registros del catastro quedan en silver o en cuarentena con motivo (silver + cuarentena = bronze).
 - [ ] La tasa de match con Cochilco está calculada y reportada, aunque sea baja.
 - [ ] Cada depósito rankeado tiene rango base, mediana e intervalo p05–p95 de 1.000 escenarios Monte Carlo.
 - [ ] `docs/05_validacion.md` informa dónde quedan Las Palmas y El Cobre, sin forzar el resultado.
 - [ ] La API responde `/deposito/{id}/exposicion` y `/deposito/{id}/ficha`; los excluidos responden con su motivo.
 - [ ] Ninguna ficha contiene una cifra que no esté en el registro ni la frase "riesgo de falla".
-- [ ] README en inglés con capturas, limitaciones y cómo reproducir; reporte ejecutivo en Looker Studio con capturas guardadas.
+- [ ] README en inglés con capturas, limitaciones y cómo reproducir; reporte ejecutivo (AI/BI Dashboard o página de la app) con capturas guardadas.

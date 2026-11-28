@@ -14,7 +14,7 @@ Verificadas el 28-nov-2026. Los archivos descargados viven en `data/raw/` (ignor
 ## Cochilco: lectura de `Tabla 2.3`
 
 - Unidad: miles de toneladas de cobre fino. El campo `unit` es `kt Cu fino`.
-- La tabla mezcla empresas (por ejemplo `CODELCO`) y divisiones o faenas (por ejemplo `División El Teniente`) en la misma columna. `read_cochilco` no las separa: devuelve el nombre de la fila, sin la nota al pie `(n)`, tanto en `company` como en `mine`. La unión con el catastro se hace por nombre normalizado en dbt (Task 7).
+- La tabla mezcla empresas (por ejemplo `CODELCO`) y divisiones o faenas (por ejemplo `División El Teniente`) en la misma columna. `read_cochilco` no las separa: devuelve el nombre de la fila, sin la nota al pie `(n)`, tanto en `company` como en `mine`. La unión con el catastro se hace por nombre normalizado en el pipeline SQL de Lakeflow (Task 7).
 - Se leen solo las filas hasta `TOTAL PRODUCCIÓN`. Las celdas vacías no generan fila.
 - Cochilco no cubre oro ni minería pequeña, así que la tasa de match con el catastro será baja, sobre todo en depósitos abandonados.
 

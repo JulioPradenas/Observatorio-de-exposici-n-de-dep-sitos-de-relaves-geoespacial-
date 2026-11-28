@@ -1,4 +1,4 @@
-.PHONY: lint test ingest features load dbt score snapshot rebuild
+.PHONY: lint test ingest features score snapshot
 
 lint:
 	uv run ruff check .
@@ -6,6 +6,8 @@ lint:
 test:
 	uv run pytest
 
+# Local: descarga fuentes y calcula features. Subir data/ al Volume de Databricks a mano
+# o dejar que el Job `relaves_weekly` haga todo dentro del workspace.
 ingest:
 	uv run python -m relaves.ingest.catastro
 	uv run python -m relaves.ingest.auxiliary
@@ -13,15 +15,7 @@ ingest:
 features:
 	uv run python -m relaves.features.geo
 
-load:
-	uv run python -m relaves.load.bigquery
-
-dbt:
-	cd dbt && uv run dbt build
-
 score:
 	uv run python -m relaves.index.run
 
 snapshot: score
-
-rebuild: ingest features load dbt score
