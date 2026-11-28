@@ -46,6 +46,7 @@ packages = ["src/relaves"]
 [tool.ruff]
 line-length = 140
 target-version = "py312"
+extend-exclude = ["databricks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "RUF"]

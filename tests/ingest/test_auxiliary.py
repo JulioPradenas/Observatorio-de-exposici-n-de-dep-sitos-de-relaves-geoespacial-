@@ -131,3 +131,23 @@ def test_prepare_rivers_handles_nested_zip_with_extra_files(tmp_path, monkeypatc
             archive.write(file, f"HydroRIVERS_v10_sa_shp/{file.name}")
     result = gpd.read_parquet(prepare_rivers(zip_path))
     assert result.HYRIV_ID.tolist() == [1]
+
+
+def test_main_skips_hydrorivers_when_parquet_exists(tmp_path, monkeypatch):
+    interim = tmp_path / "interim"
+    interim.mkdir()
+    (interim / "rivers_chile.parquet").write_bytes(b"prebuilt")
+    downloaded: list[str] = []
+
+    def fake_download(name, url, dest_dir):
+        downloaded.append(name)
+        return dest_dir / f"{name}.bin"
+
+    monkeypatch.setitem(auxiliary.PATHS, "raw", tmp_path / "raw")
+    monkeypatch.setitem(auxiliary.PATHS, "interim", interim)
+    monkeypatch.setattr(auxiliary, "download", fake_download)
+    monkeypatch.setattr(auxiliary, "fetch_usgs_events", lambda: gpd.GeoDataFrame({"event_id": []}, geometry=[], crs="EPSG:4326"))
+    monkeypatch.setattr(auxiliary, "read_cochilco", lambda path: pd.DataFrame())
+    auxiliary.main()
+    assert "hydrorivers" not in downloaded
+    assert {"worldpop", "cochilco"} <= set(downloaded)

@@ -116,8 +116,10 @@ def read_cochilco(xlsx_path: Path) -> pd.DataFrame:
 
 def main() -> None:
     raw_dir = PATHS["raw"]
-    paths = {name: download(name, url, raw_dir / name) for name, url in DOWNLOADS.items()}
-    rivers = prepare_rivers(paths["hydrorivers"])
+    rivers_path = PATHS["interim"] / "rivers_chile.parquet"
+    skip_rivers = rivers_path.exists()
+    paths = {name: download(name, url, raw_dir / name) for name, url in DOWNLOADS.items() if not (skip_rivers and name == "hydrorivers")}
+    rivers = rivers_path if skip_rivers else prepare_rivers(paths["hydrorivers"])
     events = fetch_usgs_events()
     usgs_path = PATHS["interim"] / "usgs_events.parquet"
     events.to_parquet(usgs_path)
