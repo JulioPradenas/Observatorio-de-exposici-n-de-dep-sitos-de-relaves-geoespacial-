@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Índice de exposición multiamenaza de los depósitos del Catastro de Relaves Sernageomin 2025"
 requires-python = ">=3.12"
 dependencies = [
+    "databricks-sdk>=0.171.0",
     "fastapi",
     "geopandas",
     "h3>=4",
