@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__bc224f94-96ac-4b95-aafa-1663c3ce6e29__notion-fetch",
+      "mcp__bc224f94-96ac-4b95-aafa-1663c3ce6e29__notion-query-data-sources",
+      "mcp__claude_ai_Notion__notion-fetch",
+      "mcp__claude_ai_Notion__notion-search",
+      "mcp__claude_ai_Notion__notion-query-data-sources",
+      "mcp__936d66a8-40c9-4ea5-9c28-f4e8a0e027e6__get-email",
+      "mcp__936d66a8-40c9-4ea5-9c28-f4e8a0e027e6__list-domains",
+      "mcp__mcp-registry__search_mcp_registry",
+      "mcp__mcp-registry__suggest_connectors",
+      "mcp__Claude_Browser__get_page_text",
+      "mcp__Claude_Browser__find",
+      "Bash(uv run ruff check .)",
+      "Bash(uv --version)"
+    ]
+  }
+}

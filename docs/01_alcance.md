@@ -11,7 +11,7 @@ Un índice compuesto de **exposición multiamenaza** para cada depósito del Cat
 1. **Exposición, no riesgo de falla.** El índice combina amenaza sísmica, población cercana, cercanía a cursos de agua, magnitud del depósito y estado. No usa datos de estabilidad física (factor de seguridad, diseño validado), así que no estima probabilidad de falla ni lo insinúa.
 2. **Empresas tal como figuran en la fuente pública.** Los nombres y RUT vienen del catastro de Sernageomin sin edición; un lugar alto en el ranking indica exposición del entorno, no mala gestión de la empresa.
 3. **Datos imputados a la vista.** Los depósitos sin magnitud informada se imputan y quedan marcados (`magnitude_imputed`) en API, mapa y ficha.
-4. **Entorno declarado.** Corre en BigQuery Sandbox con orquestación local (Dagster). La arquitectura con Cloud Storage, Cloud Run y Cloud Scheduler es un **diseño documentado, no implementado** (`docs/04_arquitectura.md`).
+4. **Entorno declarado.** Corre en BigQuery Sandbox con orquestación local (Dagster). Proyecto GCP `relaves-516112` sin cuenta de facturación (todo gratis). La arquitectura con Cloud Storage, Cloud Run y Cloud Scheduler es un **diseño documentado, no implementado** (`docs/04_arquitectura.md`).
 5. **Narrativa sin cifras inventadas.** Gemini solo redacta; toda cifra de la ficha sale del registro y se verifica antes de mostrarse.
 
 ## Fuera de alcance

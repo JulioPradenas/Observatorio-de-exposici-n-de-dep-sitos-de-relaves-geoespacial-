@@ -29,6 +29,7 @@
 - CRS: almacenar en EPSG:4326; distancias y buffers en EPSG:32719 (UTM 19S).
 - BigQuery Sandbox: sin DML, sin particiones por fecha, tablas expiran a 60 días. Todo se materializa `table` (`CREATE OR REPLACE`); `make rebuild` rehace todo. Datasets `relaves_bronze`, `relaves_silver`, `relaves_gold`, location `southamerica-west1`, proyecto en env `GCP_PROJECT`.
 - Sin GCS ni Cloud Run desplegado: se documentan en `docs/04_arquitectura.md` como diseño, no implementado.
+- **GCP 100 % gratis (actualización 28-nov-2026, Julio):** proyecto `relaves-516112` (default de `GCP_PROJECT`), sin cuenta de facturación y sin activar APIs de pago. Prohibido: Cloud Storage, streaming inserts (`insert_rows*`, `tabledata.insertAll`), presupuestos/alertas de facturación, Cloud Run/Scheduler/Composer desplegados. Permitido: load jobs desde archivos locales (parquet/CSV vía `load_table_from_dataframe`/`load_table_from_file`), `CREATE OR REPLACE TABLE`, consultas dentro de 1 TB/mes y 10 GB de almacenamiento. Datos crudos solo en disco local (`data/raw/`, ya ignorado por git); las tablas vencen a los 60 días y `make rebuild` las recrea.
 - Gemini solo redacta narrativa; toda cifra viene del registro. Modelo en env `GEMINI_MODEL` (default `gemini-2.5-flash`, verificar disponibilidad al implementar). Sin `GEMINI_API_KEY` la ficha usa solo plantilla.
 - Semilla aleatoria global `RANDOM_SEED = 20261127`.
 - Fuera de alcance: probabilidad de falla, scraping CSN, PGA de GEM, imputación ML de volumen, Power BI (solo si se postula a un aviso que lo pida).
@@ -160,10 +161,10 @@
 - Consumes: raw catastro, `features_geo.parquet`, Cochilco (`read_cochilco`), `BQ_DATASETS`, `BQ_LOCATION`.
 - Produces: `bronze_frames() -> dict[str, pd.DataFrame]` con claves `catastro_relaves` (geometría como WKT en columna `geometry_wkt`), `features_geo`, `cochilco_produccion`; `load_frame(client, df, table_id: str, dry_run: bool = False) -> str` (WRITE_TRUNCATE, `load_table_from_dataframe`); `ensure_datasets(client) -> None` (crea los 3 datasets en `BQ_LOCATION`). CLI `python -m relaves.load.bigquery [--dry-run]`.
 
-- [ ] **Step 1: Write the failing tests** — `test_bronze_frames_keys_and_wkt` (sin columna `geometry` shapely, `geometry_wkt` empieza con `"POINT"`), `test_load_frame_dry_run_does_not_call_client` (client `MagicMock`, `load_table_from_dataframe.assert_not_called()`), `test_load_config_truncates` (inspecciona el `LoadJobConfig` pasado: `write_disposition == "WRITE_TRUNCATE"`).
+- [ ] **Step 1: Write the failing tests** — `test_bronze_frames_keys_and_wkt` (sin columna `geometry` shapely, `geometry_wkt` empieza con `"POINT"`), `test_load_frame_dry_run_does_not_call_client` (client `MagicMock`, `load_table_from_dataframe.assert_not_called()`), `test_load_config_truncates` (inspecciona el `LoadJobConfig` pasado: `write_disposition == "WRITE_TRUNCATE"`), `test_no_streaming_or_gcs` (con `MagicMock`, tras `load_frame` y `ensure_datasets` no se llamó `insert_rows`, `insert_rows_json` ni `insert_rows_from_dataframe`; y `grep -rn "google.cloud.storage\|gs://" src` no devuelve nada), `test_default_project_is_free_sandbox_project` (`GCP_PROJECT` ausente → `ValueError`; el valor de `.env.example` es `relaves-516112`).
 - [ ] **Step 2: Run** → FAIL.
-- [ ] **Step 3: Implement.** Autenticación con `gcloud auth application-default login` (documentar en README); sin llaves de servicio.
-- [ ] **Step 4: Run** tests → PASS; `make load` → `bq query --use_legacy_sql=false 'SELECT COUNT(*) FROM relaves_bronze.catastro_relaves'` devuelve 839.
+- [ ] **Step 3: Implement.** Autenticación con `gcloud auth application-default login` (documentar en README); sin llaves de servicio. `ensure_datasets` usa `client.create_dataset(..., exists_ok=True)` solo en `relaves-516112`; si el Sandbox no acepta `southamerica-west1`, usar `US` y ledgerlo. Nunca llamar a APIs que exijan billing.
+- [ ] **Step 4: Run** tests → PASS; `make load` → `bq query --project_id=relaves-516112 --use_legacy_sql=false 'SELECT COUNT(*) FROM relaves_bronze.catastro_relaves'` devuelve 839.
 - [ ] **Step 5: Commit** `feat(load): bronze loads to BigQuery Sandbox`
 
 ### Task 7: Modelado dbt (silver/gold, cuarentena, match Cochilco)
@@ -188,7 +189,7 @@ Valores fijados:
 
 - [ ] **Step 1: Write tests in `_silver.yml` / `_gold.yml`** — `unique` + `not_null` en `deposit_id`; `accepted_values` de `state` (5 valores sin ELIMINADO); `relationships` `cut_comuna → ref('nch433_zonas_comuna').cut_comuna`; `not_null` en `seismic_ao_g, pop_5km, river_distance_m, magnitude_t, state_score`; `accepted_values` en `exclusion_reason`; test singular silver + cuarentena = bronze (839).
 - [ ] **Step 2: Run** `cd dbt && uv run dbt build` → FAIL (modelos inexistentes).
-- [ ] **Step 3: Implement** los modelos, todos `materialized: table`. En `dbt_project.yml`, `+labels: {project: relaves}`.
+- [ ] **Step 3: Implement** los modelos, todos `materialized: table` (sin `incremental`/`snapshot`/`merge`: el Sandbox no admite DML). En `dbt_project.yml`, `+labels: {project: relaves}`. `profiles.yml.example`: `method: oauth`, `project: relaves-516112`, `location` igual a `BQ_LOCATION`, sin keyfile. Los seeds se cargan con load jobs, compatibles con el Sandbox.
 - [ ] **Step 4: Run** `uv run dbt build` → todos los tests PASS; `SELECT COUNT(*) FROM relaves_silver.quarantine_catastro WHERE exclusion_reason='eliminado'` = 8; `SELECT * FROM relaves_gold.gold_cochilco_match_rate` imprime la tasa (se reporta tal cual, aunque sea baja). `uv run dbt docs generate` sin errores.
 - [ ] **Step 5: Commit** `feat(dbt): silver/gold models, quarantine and Cochilco match rate`
 
