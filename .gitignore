@@ -11,3 +11,4 @@ dbt/target/
 dbt/logs/
 dbt/profiles.yml
 .claude/
+.DS_Store
