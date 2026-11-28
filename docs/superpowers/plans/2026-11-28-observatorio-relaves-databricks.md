@@ -21,7 +21,8 @@
 - Namespaces: catálogo `workspace` (env `DBX_CATALOG`), schemas `relaves_bronze`, `relaves_silver`, `relaves_gold`; Volume crudo `workspace.relaves_bronze.raw` → `/Volumes/workspace/relaves_bronze/raw/`.
 - Se eliminan: BigQuery, GCP, dbt, Dagster, Dockerfile, Looker Studio. Sin llaves ni tokens en el repo.
 - `PATHS` en `config.py` pasa a resolverse según entorno: si existe `DATABRICKS_RUNTIME_VERSION` usa `/Volumes/...`, si no usa `data/` local. Permite seguir desarrollando y testeando en el Mac.
-- Código al workspace: Git folder del repo (`origin` en GitHub) con `sys.path.insert(0, "<repo>/src")`; si Git folders no está disponible en Free, `uv build` y subir el wheel a un Volume.
+- Código al workspace: zip de `src/relaves` y `data/semillas` subido al Volume (`scripts/deploy_databricks.py`), extraído a `/tmp` por `databricks/bootstrap.py`. Los Git folders se descartaron: desde jobs serverless `/Workspace/...` devolvió `Input/output error` en archivos distintos en cada ejecución (verificado el 28-nov-2026). Notebooks por `workspace.import_`; jobs de un solo uso por `scripts/run_databricks.py`. Entorno serverless versión 4 (Python 3.12, pandas 2.2.3, pyarrow 19).
+- Task 6 verificada en el workspace el 28-nov-2026: `catastro_relaves` 839, `features_geo` 839, `cochilco_produccion` 962, `nch433_zonas_comuna` 70, `state_scores` 5.
 - Fuera de alcance igual que antes.
 
 ## Review Focus (adaptado)

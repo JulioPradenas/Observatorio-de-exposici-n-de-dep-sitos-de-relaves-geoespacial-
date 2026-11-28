@@ -9,13 +9,18 @@
 
 # COMMAND ----------
 
+import json
+
+from pyspark.sql import SparkSession
+
 from relaves.load.delta import bronze_frames, ensure_schemas, load_seeds, table_id, write_table
 
+spark = SparkSession.builder.getOrCreate()
 ensure_schemas(spark)
-for name, frame in bronze_frames().items():
-    print(f"{write_table(spark, frame, table_id('bronze', name))}: {len(frame)} rows")
-print(load_seeds(spark))
+loaded = {write_table(spark, frame, table_id("bronze", name)): len(frame) for name, frame in bronze_frames().items()}
+loaded.update({table: spark.table(table).count() for table in load_seeds(spark)})
 
 # COMMAND ----------
 
-display(spark.sql("SELECT COUNT(*) AS n FROM workspace.relaves_bronze.catastro_relaves"))
+counts = {table: spark.table(table).count() for table in loaded}
+dbutils.notebook.exit(json.dumps({"written": loaded, "counted_in_delta": counts}, indent=2))

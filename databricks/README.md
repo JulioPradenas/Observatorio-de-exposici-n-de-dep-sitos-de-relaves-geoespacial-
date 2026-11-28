@@ -1,36 +1,33 @@
-# Databricks (Free Edition): puesta en marcha
+# Databricks (Free Edition): cómo se despliega y ejecuta
 
-Pasos manuales, una sola vez. El workspace es el de Free Edition con catálogo `workspace`.
+Workspace de Free Edition, catálogo `workspace`. Todo se maneja por API con un token personal (`DATABRICKS_HOST` y `DATABRICKS_TOKEN` en el entorno); no hay pasos manuales salvo generar el token una vez.
 
-## 1. Schemas y Volume
+## Estructura
 
-En un notebook (o en el SQL Editor):
-
-```sql
-CREATE SCHEMA IF NOT EXISTS workspace.relaves_bronze;
-CREATE SCHEMA IF NOT EXISTS workspace.relaves_silver;
-CREATE SCHEMA IF NOT EXISTS workspace.relaves_gold;
-CREATE VOLUME IF NOT EXISTS workspace.relaves_bronze.raw;
-```
-
-Estructura del Volume (`/Volumes/workspace/relaves_bronze/raw/`), reflejo de `data/` local:
+Volume `/Volumes/workspace/relaves_bronze/raw/`, reflejo de `data/` local:
 
 | Carpeta | Contenido |
 |---|---|
-| `raw/` | Descargas crudas con `manifest.json` (catastro, worldpop, cochilco) |
-| `interim/` | `rivers_chile.parquet` (subido a mano: HydroSHEDS bloquea a Databricks con 403), `usgs_events.parquet`, `features_geo.parquet` |
+| `raw/` | Descargas crudas con `manifest.json` (catastro, cochilco) |
+| `interim/` | `rivers_chile.parquet` (HydroSHEDS bloquea a Databricks con 403, se sube desde local), `usgs_events.parquet`, `features_geo.parquet` |
 | `snapshot/` | Parquet final para API y app |
+| `code/relaves_src.zip` | Paquete `relaves` y semillas, generado por `scripts/deploy_databricks.py` |
 
-Subir `data/interim/rivers_chile.parquet` a `interim/` desde Catalog > Volumes > Upload.
+Schemas: `relaves_bronze`, `relaves_silver`, `relaves_gold`.
 
-## 2. Código del repo
+## Flujo
 
-Crear un Git folder (Workspace > Create > Git folder) apuntando al repo de GitHub. Los notebooks de `databricks/` ejecutan `%run ./bootstrap`, que agrega `src/` a `sys.path`. Si Git folders no estuviera disponible: `uv build` y subir el wheel a un Volume.
+```bash
+export DATABRICKS_HOST=https://<workspace>.cloud.databricks.com DATABRICKS_TOKEN=...
+uv run python scripts/deploy_databricks.py          # zip de código al Volume + notebooks por API
+uv run python scripts/run_databricks.py 06_load_bronze   # corre un notebook como job serverless
+```
 
-## 3. Dependencias
+`bootstrap.py` (invocado con `%run ./bootstrap`) extrae el zip a `/tmp/relaves_code` y lo agrega a `sys.path`.
 
-Panel **Environment** del notebook serverless: agregar el contenido de `requirements.txt` (no instalar PySpark). Alternativa: `%pip install -r requirements.txt` en la primera celda, seguida de `dbutils.library.restartPython()`.
+## Decisiones aprendidas
 
-## 4. Verificación
-
-Ejecutar `00_smoke_test.py` desde el Git folder: todos los checks deben dar PASS (HydroSHEDS aparece con HTTP 403, esperado).
+- **No usar Git folders para importar código.** Desde jobs serverless, `/Workspace/...` falló con `Input/output error` en archivos distintos en cada ejecución. El código viaja como zip a un Volume, que sí funciona.
+- **Entorno serverless versión 4** (Python 3.12, pandas 2.2, pyarrow 19). La versión 2 mezclaba pandas 3 con pyarrow y scikit-learn rotos. Las dependencias están en `requirements.txt` (sin PySpark).
+- **Sesión de Spark:** `SparkSession.builder.getOrCreate()` en el notebook; el global `spark` falla si la primera celda del notebook es `%md`.
+- **Resultados de un job:** terminar el notebook con `dbutils.notebook.exit(json)`; los `print` no se capturan.
