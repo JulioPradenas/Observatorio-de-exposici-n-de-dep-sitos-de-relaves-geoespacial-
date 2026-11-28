@@ -22,6 +22,7 @@
 - Se eliminan: BigQuery, GCP, dbt, Dagster, Dockerfile, Looker Studio. Sin llaves ni tokens en el repo.
 - `PATHS` en `config.py` pasa a resolverse según entorno: si existe `DATABRICKS_RUNTIME_VERSION` usa `/Volumes/...`, si no usa `data/` local. Permite seguir desarrollando y testeando en el Mac.
 - Código al workspace: zip de `src/relaves` y `data/semillas` subido al Volume (`scripts/deploy_databricks.py`), extraído a `/tmp` por `databricks/bootstrap.py`. Los Git folders se descartaron: desde jobs serverless `/Workspace/...` devolvió `Input/output error` en archivos distintos en cada ejecución (verificado el 28-nov-2026). Notebooks por `workspace.import_`; jobs de un solo uso por `scripts/run_databricks.py`. Entorno serverless versión 4 (Python 3.12, pandas 2.2.3, pyarrow 19).
+- Task 7 verificada en el workspace el 28-nov-2026 (pipeline `relaves_silver_gold`, serverless, 8 datasets): silver 831 + cuarentena 8 (`eliminado`) = 839; gold 831 filas únicas; 0 comunas fuera de la semilla; match Cochilco 7,22 % (60 de 831; 4,18 % en abandonados); 54 magnitudes imputadas (por tonelaje autorizado); estados 455/226/129/19/2; control Las Palmas y El Cobre presentes con zona 3.
 - Task 6 verificada en el workspace el 28-nov-2026: `catastro_relaves` 839, `features_geo` 839, `cochilco_produccion` 962, `nch433_zonas_comuna` 70, `state_scores` 5.
 - Fuera de alcance igual que antes.
 

@@ -11,12 +11,14 @@ import zipfile
 from pathlib import Path
 
 from databricks.sdk import WorkspaceClient
-from databricks.sdk.service import workspace
+from databricks.sdk.service import pipelines, workspace
 
 ROOT = Path(__file__).resolve().parents[1]
 VOLUME = "/Volumes/workspace/relaves_bronze/raw"
 CODE_ZIP = f"{VOLUME}/code/relaves_src.zip"
 NOTEBOOK_MARKER = "# Databricks notebook source"
+SQL_MARKER = "-- Databricks notebook source"
+PIPELINE_NAME = "relaves_silver_gold"
 
 
 def build_zip() -> bytes:
@@ -30,6 +32,43 @@ def build_zip() -> bytes:
 
 def notebook_dir(user: str) -> str:
     return f"/Workspace/Users/{user}/relaves_deploy/databricks"
+
+
+def pipeline_dir(user: str) -> str:
+    return f"/Workspace/Users/{user}/relaves_deploy/pipelines"
+
+
+def deploy_pipeline(client: WorkspaceClient, user: str) -> str:
+    client.workspace.mkdirs(pipeline_dir(user))
+    libraries = []
+    for path in sorted((ROOT / "databricks" / "pipelines").glob("*.sql")):
+        source = path.read_text()
+        assert source.startswith(SQL_MARKER), path
+        target = f"{pipeline_dir(user)}/{path.stem}"
+        client.workspace.import_(
+            path=target,
+            content=base64.b64encode(source.encode()).decode(),
+            format=workspace.ImportFormat.SOURCE,
+            language=workspace.Language.SQL,
+            overwrite=True,
+        )
+        libraries.append(pipelines.PipelineLibrary(notebook=pipelines.NotebookLibrary(path=target)))
+    spec = {
+        "name": PIPELINE_NAME,
+        "catalog": "workspace",
+        "schema": "relaves_silver",
+        "serverless": True,
+        "continuous": False,
+        "libraries": libraries,
+    }
+    existing = [item for item in client.pipelines.list_pipelines() if item.name == PIPELINE_NAME]
+    if existing:
+        pipeline_id = existing[0].pipeline_id
+        client.pipelines.update(pipeline_id=pipeline_id, **spec)
+    else:
+        pipeline_id = client.pipelines.create(**spec).pipeline_id
+    print(f"pipeline {PIPELINE_NAME} -> {pipeline_id} ({len(libraries)} files)")
+    return pipeline_id
 
 
 def deploy() -> None:
@@ -50,6 +89,7 @@ def deploy() -> None:
             overwrite=True,
         )
         print(f"notebook -> {notebook_dir(user)}/{path.stem}")
+    deploy_pipeline(client, user)
 
 
 if __name__ == "__main__":

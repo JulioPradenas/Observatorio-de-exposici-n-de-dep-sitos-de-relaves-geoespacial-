@@ -30,6 +30,7 @@ dev = [
     "pytest",
     "responses",
     "ruff",
+    "sqlglot>=30.35.0",
 ]
 
 [build-system]
