@@ -19,6 +19,8 @@ NOTES = (
     "- pop_2km, pop_5km y pop_10km son personas estimadas dentro de ese radio, en km.\n"
     "- Los valores norm_* van de 0 a 100 (100 = más expuesto).\n"
     "- El índice mide exposición, no probabilidad de falla.\n"
+    "- Copia las cifras exactamente como aparecen en los datos: no las redondees ni las aproximes "
+    "(no escribas \"unos 20 mil\" para 19.995).\n"
     "- Escribe en lenguaje natural: no uses nombres de claves (norm_seismic, p05_rank) ni etiquetas p05 o p95; di \"rango de puestos\"."
 )
 FORBIDDEN = re.compile(r"riesgo de falla|probabilidad de falla", re.IGNORECASE)
@@ -29,6 +31,7 @@ THOUSANDS_DOT = re.compile(r"^\d{1,3}(\.\d{3})+$")
 THOUSANDS_COMMA = re.compile(r"^\d{1,3}(,\d{3})+$")
 CREDENTIAL_ENV = ("DATABRICKS_TOKEN", "DATABRICKS_CLIENT_ID", "DATABRICKS_RUNTIME_VERSION")
 TEMPLATES = Path(__file__).parent / "templates"
+MAX_ATTEMPTS = 3
 
 
 def _to_float(token: str) -> float:
@@ -79,7 +82,8 @@ def _extract_text(content) -> str:
     return " ".join(block.get("text", "") for block in blocks if isinstance(block, dict) and block.get("type") == "text").strip()
 
 
-def generate_narrative(facts: dict, client=None) -> str | None:
+def generate_narrative(facts: dict, client=None, attempts: int = MAX_ATTEMPTS) -> str | None:
+    """Narrativa verificada o None. Reintenta solo cuando el texto incumple las reglas; un error del endpoint corta de inmediato."""
     if not facts.get("ranked", True):
         return None
     if client is None:
@@ -88,15 +92,16 @@ def generate_narrative(facts: dict, client=None) -> str | None:
         from databricks.sdk import WorkspaceClient
 
         client = WorkspaceClient()
-    try:
-        from databricks.sdk.service.serving import ChatMessage, ChatMessageRole
+    from databricks.sdk.service.serving import ChatMessage, ChatMessageRole
 
-        content = f"{PROMPT}\n\nAclaraciones sobre los datos:\n{NOTES}\n\n{json.dumps(facts, ensure_ascii=False)}"
-        message = ChatMessage(role=ChatMessageRole.USER, content=content)
-        response = client.serving_endpoints.query(name=LLM_ENDPOINT, messages=[message], temperature=0.2, max_tokens=800)
-        text = _extract_text(response.choices[0].message.content)
-    except Exception:
-        return None
-    if not text or FORBIDDEN.search(text) or not numbers_are_grounded(text, facts):
-        return None
-    return text
+    content = f"{PROMPT}\n\nAclaraciones sobre los datos:\n{NOTES}\n\n{json.dumps(facts, ensure_ascii=False)}"
+    message = ChatMessage(role=ChatMessageRole.USER, content=content)
+    for _ in range(attempts):
+        try:
+            response = client.serving_endpoints.query(name=LLM_ENDPOINT, messages=[message], temperature=0.2, max_tokens=800)
+            text = _extract_text(response.choices[0].message.content)
+        except Exception:
+            return None
+        if text and not FORBIDDEN.search(text) and numbers_are_grounded(text, facts):
+            return text
+    return None

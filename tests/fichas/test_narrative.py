@@ -111,6 +111,7 @@ def test_prompt_contains_instructions_and_facts(snapshot_dir):
     assert "No hables de probabilidad de falla" in prompt
     assert "LAS PALMAS" in prompt
     assert "no percentiles" in prompt
+    assert "no las redondees" in prompt
 
 
 @pytest.mark.parametrize("deposit_id", ["0374-7C", "0694-5C", "x5", "0999-9X"])
@@ -145,3 +146,28 @@ def test_grounding_accepts_narrow_space_thousands(text):
 
 def test_grounding_ignores_percentile_labels():
     assert numbers_are_grounded("Entre los puestos 46 (p05) y 431 (p95).", {"p05_rank": "46", "p95_rank": "431"})
+
+
+def test_retries_until_a_grounded_narrative(snapshot_dir):
+    facts = build_facts("0374-7C", snapshot_dir)
+    good = f"Puesto {facts['rank']} de {facts['n_ranked']}."
+    client = MagicMock()
+    client.serving_endpoints.query.side_effect = [
+        SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="Viven 98.765 personas."))]),
+        SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=good))]),
+    ]
+    assert generate_narrative(facts, client=client) == good
+    assert client.serving_endpoints.query.call_count == 2
+
+
+def test_gives_up_after_max_attempts(snapshot_dir):
+    client = _client("Viven 98.765 personas.")
+    assert generate_narrative(build_facts("0374-7C", snapshot_dir), client=client, attempts=2) is None
+    assert client.serving_endpoints.query.call_count == 2
+
+
+def test_endpoint_error_is_not_retried(snapshot_dir):
+    client = MagicMock()
+    client.serving_endpoints.query.side_effect = RuntimeError("down")
+    assert generate_narrative(build_facts("0374-7C", snapshot_dir), client=client) is None
+    assert client.serving_endpoints.query.call_count == 1

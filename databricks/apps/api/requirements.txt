@@ -1,0 +1,9 @@
+databricks-sdk
+fastapi
+jinja2
+numpy
+pandas
+pyarrow
+scikit-learn
+scipy
+uvicorn

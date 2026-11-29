@@ -1,5 +1,7 @@
+fastapi
 geopandas
 h3>=4
+httpx
 jinja2
 openpyxl
 pyarrow

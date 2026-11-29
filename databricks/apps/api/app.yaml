@@ -1,0 +1,7 @@
+command:
+  - sh
+  - -c
+  - uvicorn relaves.api.main:app --host 0.0.0.0 --port ${DATABRICKS_APP_PORT:-8000}
+env:
+  - name: SNAPSHOT_DIR
+    value: snapshot
