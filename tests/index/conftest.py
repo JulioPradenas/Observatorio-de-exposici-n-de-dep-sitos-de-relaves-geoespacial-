@@ -11,6 +11,8 @@ def make_indicators():
             {
                 "deposit_id": [f"d{i}" for i in range(n)],
                 "deposit_type": [("tranque", "tranque", "deposito", "deposito", "tranque", None)[i % 6] for i in range(n)],
+                "lat": rng.uniform(-33.0, -28.0, n),
+                "lon": rng.uniform(-71.5, -69.5, n),
                 "seismic_ao_g": rng.choice([0.2, 0.3, 0.4], n),
                 "pop_2km": rng.uniform(0, 500, n),
                 "pop_5km": rng.uniform(0, 5_000, n),
