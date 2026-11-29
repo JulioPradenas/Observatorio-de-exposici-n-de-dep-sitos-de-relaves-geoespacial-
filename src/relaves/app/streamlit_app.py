@@ -137,4 +137,5 @@ def main() -> None:
     st.markdown(render_ficha(facts, generate_narrative(facts) if use_llm else None))
 
 
-main()
+if __name__ == "__main__":
+    main()
