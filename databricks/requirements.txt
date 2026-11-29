@@ -1,0 +1,13 @@
+fastapi
+geopandas
+h3>=4
+httpx
+jinja2
+openpyxl
+pyarrow
+rasterio
+rasterstats
+requests
+scikit-learn
+scipy
+shapely>=2

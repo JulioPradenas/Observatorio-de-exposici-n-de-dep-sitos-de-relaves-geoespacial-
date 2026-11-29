@@ -1,0 +1,8 @@
+altair
+databricks-sdk
+jinja2
+numpy
+pandas
+pyarrow
+pydeck
+streamlit

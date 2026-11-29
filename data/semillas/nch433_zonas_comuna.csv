@@ -1,0 +1,71 @@
+cut_comuna,comuna,seismic_zone,source_method
+01401,Pozo Almonte,3,figura_4_1
+01405,Pica,2,figura_4_1
+02101,Antofagasta,3,figura_4_1
+02102,Mejillones,3,figura_4_1
+02103,Sierra Gorda,2,figura_4_1
+02104,Taltal,3,figura_4_1
+02201,Calama,2,figura_4_1
+02301,Tocopilla,3,figura_4_1
+03101,Copiapó,3,figura_4_1
+03102,Caldera,3,figura_4_1
+03103,Tierra Amarilla,3,figura_4_1
+03201,Chañaral,3,figura_4_1
+03202,Diego de Almagro,3,figura_4_1
+03301,Vallenar,3,figura_4_1
+03303,Freirina,3,figura_4_1
+03304,Huasco,3,figura_4_1
+04101,La Serena,3,tabla_4_1
+04102,Coquimbo,3,tabla_4_1
+04103,Andacollo,3,tabla_4_1
+04104,La Higuera,3,tabla_4_1
+04105,Paiguano,3,tabla_4_1
+04106,Vicuña,3,tabla_4_1
+04201,Illapel,3,tabla_4_1
+04202,Canela,3,tabla_4_1
+04203,Los Vilos,3,tabla_4_1
+04204,Salamanca,3,tabla_4_1
+04301,Ovalle,3,tabla_4_1
+04302,Combarbalá,3,tabla_4_1
+04303,Monte Patria,3,tabla_4_1
+04304,Punitaqui,3,tabla_4_1
+04305,Río Hurtado,3,tabla_4_1
+05105,Puchuncaví,3,tabla_4_1
+05301,Los Andes,2,tabla_4_1
+05303,Rinconada,3,tabla_4_1
+05304,San Esteban,2,tabla_4_1
+05401,La Ligua,3,tabla_4_1
+05402,Cabildo,3,tabla_4_1
+05404,Petorca,3,tabla_4_1
+05502,Calera,3,tabla_4_1
+05506,Nogales,3,tabla_4_1
+05603,Cartagena,3,tabla_4_1
+05701,San Felipe,3,tabla_4_1
+05702,Catemu,3,tabla_4_1
+05703,Llaillay,3,tabla_4_1
+05705,Putaendo,3,tabla_4_1
+05803,Olmué,3,tabla_4_1
+06101,Rancagua,2,tabla_4_1
+06105,Doñihue,2,tabla_4_1
+06107,Las Cabras,3,tabla_4_1
+06108,Machalí,2,tabla_4_1
+06113,Pichidegua,3,tabla_4_1
+06116,Requínoa,2,tabla_4_1
+06203,Litueche,3,tabla_4_1
+07102,Constitución,3,tabla_4_1
+07104,Empedrado,3,tabla_4_1
+07107,Pencahue,3,tabla_4_1
+07202,Chanco,3,tabla_4_1
+11101,Coihaique,1,figura_4_1
+11401,Chile Chico,1,figura_4_1
+11402,Río Ibáñez,1,figura_4_1
+13115,Lo Barnechea,2,tabla_4_1
+13119,Maipú,2,tabla_4_1
+13124,Pudahuel,2,tabla_4_1
+13301,Colina,2,tabla_4_1
+13302,Lampa,3,tabla_4_1
+13303,Tiltil,3,tabla_4_1
+13404,Paine,2,tabla_4_1
+13501,Melipilla,3,tabla_4_1
+13502,Alhué,3,tabla_4_1
+13503,Curacaví,3,tabla_4_1

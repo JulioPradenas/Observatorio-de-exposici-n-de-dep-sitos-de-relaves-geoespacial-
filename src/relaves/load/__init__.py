@@ -1,0 +1,1 @@
+"""Carga de tablas bronze."""
