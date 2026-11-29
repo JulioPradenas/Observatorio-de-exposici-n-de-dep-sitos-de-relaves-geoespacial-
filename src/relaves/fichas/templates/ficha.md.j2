@@ -1,0 +1,40 @@
+{% if f.ranked %}# Ficha de exposición: {{ f.facility_name }} ({{ f.deposit_id }})
+
+> Índice de exposición, no probabilidad de falla.
+
+{% if narrative %}{{ narrative }}
+
+{% endif %}## Identificación
+
+- Empresa: {{ f.company_name }} (RUT: {{ f.company_rut }})
+- Ubicación: {{ f.comuna }}, {{ f.region }}
+- Tipo de depósito: {{ f.deposit_type }}; método constructivo: {{ f.construction_method }}
+- Estado: {{ f.state }}
+
+## Posición en el ranking
+
+- Puesto {{ f.rank }} de {{ f.n_ranked }} depósitos rankeados (índice {{ f.exposure_index }} de 100).
+- Intervalo de 1.000 escenarios: puesto {{ f.p05_rank }} a {{ f.p95_rank }} (mediana {{ f.median_rank }}); aparece entre los 50 más expuestos en el {{ f.share_top50 }} % de los escenarios.
+
+## Indicadores
+
+| Indicador | Dato del registro | Valor normalizado (0 a 100) |
+|---|---|---|
+| Amenaza sísmica | Zona NCh433 {{ f.seismic_zone }}, aceleración efectiva {{ f.seismic_ao_g }} g | {{ f.norm_seismic }} |
+| Población cercana | {{ f.pop_2km }} personas a 2 km, {{ f.pop_5km }} a 5 km, {{ f.pop_10km }} a 10 km | {{ f.norm_population }} |
+| Cursos de agua | {{ f.river_distance_m }} m al curso más cercano | {{ f.norm_water }} |
+| Magnitud | {{ f.magnitude_t }} t autorizadas (imputada: {{ f.magnitude_imputed }}) | {{ f.norm_magnitude }} |
+| Estado | Puntaje {{ f.state_score }} | {{ f.norm_state }} |
+
+Sismos de magnitud 6 o más a 100 km o menos desde 1960: {{ f.quakes_m6_100km }}.
+{% else %}# Ficha de exposición: {{ f.deposit_id }}
+
+> Índice de exposición, no probabilidad de falla.
+
+Este depósito está excluido del ranking. Motivo: {{ f.exclusion_reason }}.
+{% endif %}
+
+## Fuentes
+
+{% for source in f.sources %}- {{ source }}
+{% endfor %}
