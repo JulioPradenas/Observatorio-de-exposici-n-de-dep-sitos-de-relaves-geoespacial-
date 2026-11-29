@@ -20,12 +20,12 @@ Probabilidad de falla, scraping del Centro Sismológico Nacional, PGA de GEM, im
 
 ## Criterios de aceptación (se verifican en la Task 16)
 
-- [ ] El Job `relaves_weekly` (o `make rebuild`) corre desde cero sin errores.
-- [ ] `uv run pytest` en verde, pipeline Lakeflow con todas sus expectations en verde y CI en verde.
-- [ ] Los 839 registros del catastro quedan en silver o en cuarentena con motivo (silver + cuarentena = bronze).
-- [ ] La tasa de match con Cochilco está calculada y reportada, aunque sea baja.
-- [ ] Cada depósito rankeado tiene rango base, mediana e intervalo p05–p95 de 1.000 escenarios Monte Carlo.
-- [ ] `docs/05_validacion.md` informa dónde quedan Las Palmas y El Cobre, sin forzar el resultado.
-- [ ] La API responde `/deposito/{id}/exposicion` y `/deposito/{id}/ficha`; los excluidos responden con su motivo.
-- [ ] Ninguna ficha contiene una cifra que no esté en el registro ni la frase "riesgo de falla".
-- [ ] README en inglés con capturas, limitaciones y cómo reproducir; reporte ejecutivo (AI/BI Dashboard o página de la app) con capturas guardadas.
+- [x] El Job `relaves_weekly` (o `make rebuild`) corre desde cero sin errores.
+- [x] `uv run pytest` en verde, pipeline Lakeflow con todas sus expectations en verde y CI en verde.
+- [x] Los 839 registros del catastro quedan en silver o en cuarentena con motivo (silver + cuarentena = bronze).
+- [x] La tasa de match con Cochilco está calculada y reportada, aunque sea baja.
+- [x] Cada depósito rankeado tiene rango base, mediana e intervalo p05–p95 de 1.000 escenarios Monte Carlo.
+- [x] `docs/05_validacion.md` informa dónde quedan Las Palmas y El Cobre, sin forzar el resultado.
+- [x] La API responde `/deposito/{id}/exposicion` y `/deposito/{id}/ficha`; los excluidos responden con su motivo.
+- [x] Ninguna ficha contiene una cifra que no esté en el registro ni la frase "riesgo de falla".
+- [ ] README en inglés con limitaciones y cómo reproducir (hecho); capturas y reporte ejecutivo con imágenes: pendientes, porque las Apps exigen login y no se pueden capturar de forma automática

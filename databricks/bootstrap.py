@@ -6,13 +6,14 @@
 # COMMAND ----------
 
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
 CODE_ZIP = Path("/Volumes/workspace/relaves_bronze/raw/code/relaves_src.zip")
 
 if CODE_ZIP.exists():
-    REPO_ROOT = Path("/tmp/relaves_code")
+    REPO_ROOT = Path(tempfile.mkdtemp(prefix="relaves_code_"))
     with zipfile.ZipFile(CODE_ZIP) as archive:
         archive.extractall(REPO_ROOT)
 else:

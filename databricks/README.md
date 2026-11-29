@@ -23,7 +23,7 @@ uv run python scripts/deploy_databricks.py          # zip de código al Volume +
 uv run python scripts/run_databricks.py 06_load_bronze   # corre un notebook como job serverless
 ```
 
-`bootstrap.py` (invocado con `%run ./bootstrap`) extrae el zip a `/tmp/relaves_code` y lo agrega a `sys.path`.
+`bootstrap.py` (invocado con `%run ./bootstrap`) extrae el zip a un directorio temporal propio (un `/tmp` compartido entre tareas daba `PermissionError`) y lo agrega a `sys.path`.
 
 ## Decisiones aprendidas
 

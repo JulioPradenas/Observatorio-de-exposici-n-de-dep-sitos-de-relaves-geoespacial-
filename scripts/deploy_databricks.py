@@ -11,7 +11,9 @@ import zipfile
 from pathlib import Path
 
 from databricks.sdk import WorkspaceClient
-from databricks.sdk.service import pipelines, workspace
+from databricks.sdk.service import jobs, pipelines, workspace
+
+from relaves.orchestration.job import JOB_NAME, build_job_spec
 
 ROOT = Path(__file__).resolve().parents[1]
 VOLUME = "/Volumes/workspace/relaves_bronze/raw"
@@ -71,6 +73,25 @@ def deploy_pipeline(client: WorkspaceClient, user: str) -> str:
     return pipeline_id
 
 
+def deploy_job(client: WorkspaceClient, user: str, pipeline_id: str) -> int:
+    dependencies = [line.strip() for line in (ROOT / "databricks" / "requirements.txt").read_text().splitlines() if line.strip()]
+    settings = jobs.JobSettings.from_dict(build_job_spec(notebook_dir(user), pipeline_id, dependencies))
+    existing = [job for job in client.jobs.list(name=JOB_NAME)]
+    if existing:
+        job_id = existing[0].job_id
+        client.jobs.reset(job_id, settings)
+    else:
+        job_id = client.jobs.create(
+            name=settings.name,
+            tasks=settings.tasks,
+            environments=settings.environments,
+            schedule=settings.schedule,
+            max_concurrent_runs=settings.max_concurrent_runs,
+        ).job_id
+    print(f"job {JOB_NAME} -> {job_id}")
+    return job_id
+
+
 def deploy() -> None:
     client = WorkspaceClient()
     user = client.current_user.me().user_name
@@ -89,7 +110,8 @@ def deploy() -> None:
             overwrite=True,
         )
         print(f"notebook -> {notebook_dir(user)}/{path.stem}")
-    deploy_pipeline(client, user)
+    pipeline_id = deploy_pipeline(client, user)
+    deploy_job(client, user, pipeline_id)
 
 
 if __name__ == "__main__":
