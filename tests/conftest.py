@@ -4,8 +4,9 @@ import pytest
 from relaves.index.run import export_snapshot, run_scoring
 
 
-@pytest.fixture
-def snapshot_dir(tmp_path):
+@pytest.fixture(scope="session")
+def snapshot_dir(tmp_path_factory):
+    tmp_path = tmp_path_factory.mktemp("snapshot")
     n = 40
     indicators = pd.DataFrame(
         {
