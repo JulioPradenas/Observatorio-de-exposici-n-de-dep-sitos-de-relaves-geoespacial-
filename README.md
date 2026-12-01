@@ -4,6 +4,10 @@ A composite **exposure** index for the 839 deposits in Chile's 2025 Tailings Cat
 
 > **Exposure, not failure risk.** The index combines seismic hazard, nearby population, proximity to watercourses, deposit size and operating state. It does not use physical stability data, so it does not estimate the probability of failure, and a high rank describes a deposit's surroundings, not its owner's management.
 
+![Map and ranking](docs/img/02_pagina_completa.png)
+
+**To present it:** `make dbx-status && make dbx-up` (Databricks) or `make demo-local` (no workspace needed). Full steps, demo script and troubleshooting: [docs/07_runbook.md](docs/07_runbook.md).
+
 ## What it answers
 
 Where should an inspector or consultancy look first? 831 deposits are ranked (8 are quarantined as `eliminado`), each with its baseline rank, the median and the 5th to 95th percentile rank across 1,000 methodological scenarios, and a sheet whose every number traces to the data.
@@ -57,6 +61,8 @@ PYTHONPATH=src uv run python scripts/deploy_databricks.py   # code zip, notebook
 PYTHONPATH=src uv run python scripts/run_job.py             # run the whole flow once
 uv run python scripts/deploy_app.py api                     # FastAPI app
 uv run python scripts/deploy_app.py map                     # Streamlit map
+make dbx-status                                             # state of apps, job, pipeline, snapshot
+make dbx-up                                                 # restart apps after the 24 h shutdown
 ```
 
 API: `GET /depositos`, `GET /deposito/{id}/exposicion`, `GET /deposito/{id}/ficha`, `GET /health`. Excluded deposits answer `200` with `ranked: false` and the exclusion reason; unknown ids answer `404`.
