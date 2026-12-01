@@ -1,76 +1,78 @@
-# Tailings Deposit Exposure Observatory (Chile)
+# Observatorio de exposición de depósitos de relaves (Chile)
 
-A composite **exposure** index for the 839 deposits in Chile's 2025 Tailings Catastro (Sernageomin), with Monte Carlo uncertainty, validation against historical failures, an API, an interactive map and a per-deposit sheet. It runs entirely on **Databricks Free Edition**, at no cost.
+Índice compuesto de **exposición** para los 839 depósitos del Catastro de Relaves 2025 (Sernageomin), con incertidumbre Monte Carlo, validación contra fallas históricas, una API, un mapa interactivo y una ficha por depósito. Corre completo en **Databricks Free Edition**, sin costo.
 
-> **Exposure, not failure risk.** The index combines seismic hazard, nearby population, proximity to watercourses, deposit size and operating state. It does not use physical stability data, so it does not estimate the probability of failure, and a high rank describes a deposit's surroundings, not its owner's management.
+> **Exposición, no riesgo de falla.** El índice combina amenaza sísmica, población cercana, cercanía a cursos de agua, tamaño del depósito y estado operativo. No usa datos de estabilidad física, así que no estima la probabilidad de falla, y un puesto alto describe el entorno del depósito, no la gestión de su dueño.
 
-![Map and ranking](docs/img/02_pagina_completa.png)
+![Mapa y ranking](docs/img/02_pagina_completa.png)
 
-**To present it:** `make dbx-status && make dbx-up` (Databricks) or `make demo-local` (no workspace needed). Full steps, demo script and troubleshooting: [docs/07_runbook.md](docs/07_runbook.md).
+**Para presentarlo:** `make dbx-status && make dbx-up` (Databricks) o `make demo-local` (sin workspace). Pasos completos, guion de demo y solución de problemas: [docs/07_runbook.md](docs/07_runbook.md).
 
-## What it answers
+## Qué responde
 
-Where should an inspector or consultancy look first? 831 deposits are ranked (8 are quarantined as `eliminado`), each with its baseline rank, the median and the 5th to 95th percentile rank across 1,000 methodological scenarios, and a sheet whose every number traces to the data.
+¿Por dónde debería empezar un inspector o una consultora? Se rankean 831 depósitos (8 quedan en cuarentena como `eliminado`), cada uno con su puesto base, la mediana y el rango del percentil 5 al 95 del puesto en 1.000 escenarios metodológicos, y una ficha donde cada número es trazable a los datos.
 
-## Architecture
+## Arquitectura
 
 ```
-Public sources -> Lakeflow Job (weekly) -> Delta bronze -> Lakeflow SQL pipeline (silver/gold, expectations)
-               -> Python scoring (index, Monte Carlo, sensitivity) -> snapshot parquet
-               -> Databricks Apps: FastAPI + Streamlit/pydeck map
+Fuentes públicas -> Job de Lakeflow (semanal) -> bronze Delta -> pipeline SQL de Lakeflow (silver/gold, expectations)
+                 -> scoring en Python (índice, Monte Carlo, sensibilidad) -> snapshot parquet
+                 -> Databricks Apps: FastAPI + mapa Streamlit/pydeck
 ```
 
-Details and the production design that is documented but not implemented: [docs/04_arquitectura.md](docs/04_arquitectura.md).
+Detalle y el diseño de producción documentado pero no implementado: [docs/04_arquitectura.md](docs/04_arquitectura.md).
 
-## Data and method
+## Datos y método
 
-| Source | Use |
+| Fuente | Uso |
 |---|---|
-| Catastro de Relaves 2025 (Sernageomin) | 839 deposits: company, state, type, tonnage, location |
-| WorldPop Chile 2025 (100 m) | population within 2, 5 and 10 km |
-| HydroRIVERS v10 | distance to the nearest watercourse |
-| NCh433 (DS 61/2011) | seismic zone per comuna |
-| USGS FDSN | M6+ earthquakes within 100 km (context) |
-| Cochilco yearbook | company match rate (reported, not scored) |
+| Catastro de Relaves 2025 (Sernageomin) | 839 depósitos: empresa, estado, tipo, tonelaje, ubicación |
+| WorldPop Chile 2025 (100 m) | población a 2, 5 y 10 km |
+| HydroRIVERS v10 | distancia al curso de agua más cercano |
+| NCh433 (DS 61/2011) | zona sísmica por comuna |
+| USGS FDSN | sismos M6+ a menos de 100 km (contexto) |
+| Anuario Cochilco | tasa de cruce de empresas (se reporta, no puntúa) |
 
-Method (OECD/JRC composite-indicator steps, weights, imputation, sensitivity): [docs/03_metodologia.md](docs/03_metodologia.md). Sources and how the seismic seed was built: [docs/02_fuentes.md](docs/02_fuentes.md).
+Método (pasos OCDE/JRC para indicadores compuestos, pesos, imputación, sensibilidad): [docs/03_metodologia.md](docs/03_metodologia.md). Fuentes y construcción de la semilla sísmica: [docs/02_fuentes.md](docs/02_fuentes.md).
 
-## Results
+## Resultados
 
-- Silver 831 + quarantine 8 = 839 catastro records; all pipeline expectations pass.
-- Dropping any one indicator except *state* leaves the ranking nearly unchanged (Spearman >= 0.89); dropping *state* lowers it to 0.62.
-- Historical controls, reported as found: El Cobre (1965) deposits rank 64, 87 and 356 of 831; Las Palmas (2010) ranks 555. The index measures present-day exposure and does not reconstruct those years. See [docs/05_validacion.md](docs/05_validacion.md).
-- Example sheets: [docs/fichas_ejemplo/](docs/fichas_ejemplo/).
-- Cochilco match rate is 7.2% (4.2% for abandoned deposits).
+- Silver 831 + cuarentena 8 = 839 registros del catastro; todas las expectations del pipeline pasan.
+- Al quitar cualquier indicador excepto *estado*, el ranking casi no cambia (Spearman >= 0,89); al quitar *estado* baja a 0,62.
+- Controles históricos, reportados tal como salen: los depósitos de El Cobre (1965) quedan en los puestos 64, 87 y 356 de 831; Las Palmas (2010) en el 555. El índice mide la exposición actual y no reconstruye esos años. Ver [docs/05_validacion.md](docs/05_validacion.md).
+- Fichas de ejemplo: [docs/fichas_ejemplo/](docs/fichas_ejemplo/).
+- La tasa de cruce con Cochilco es 7,2 % (4,2 % en depósitos abandonados).
+- Caso de negocio: [docs/06_caso_de_negocio.md](docs/06_caso_de_negocio.md).
 
-## Run it
+## Cómo correrlo
 
-Local checks and development:
+Revisiones y desarrollo local:
 
 ```bash
 uv sync
 uv run ruff check .
 uv run pytest -m "not data"
-uv run python -m relaves.index.run        # scores data/snapshot/indicators.parquet
+uv run python -m relaves.index.run        # puntúa data/snapshot/indicators.parquet
+make demo-local                           # mapa en http://localhost:8501
 ```
 
-On Databricks Free Edition (token in `DATABRICKS_TOKEN`, host in `DATABRICKS_HOST`; see [databricks/README.md](databricks/README.md)):
+En Databricks Free Edition (token en `DATABRICKS_TOKEN`, host en `DATABRICKS_HOST`; ver [databricks/README.md](databricks/README.md)):
 
 ```bash
-PYTHONPATH=src uv run python scripts/deploy_databricks.py   # code zip, notebooks, pipeline, weekly job
-PYTHONPATH=src uv run python scripts/run_job.py             # run the whole flow once
-uv run python scripts/deploy_app.py api                     # FastAPI app
-uv run python scripts/deploy_app.py map                     # Streamlit map
-make dbx-status                                             # state of apps, job, pipeline, snapshot
-make dbx-up                                                 # restart apps after the 24 h shutdown
+PYTHONPATH=src uv run python scripts/deploy_databricks.py   # zip de código, notebooks, pipeline y job semanal
+PYTHONPATH=src uv run python scripts/run_job.py             # corre todo el flujo una vez
+uv run python scripts/deploy_app.py api                     # app FastAPI
+uv run python scripts/deploy_app.py map                     # mapa Streamlit
+make dbx-status                                             # estado de apps, job, pipeline y snapshot
+make dbx-up                                                 # reinicia las apps tras el apagado de 24 h
 ```
 
-API: `GET /depositos`, `GET /deposito/{id}/exposicion`, `GET /deposito/{id}/ficha`, `GET /health`. Excluded deposits answer `200` with `ranked: false` and the exclusion reason; unknown ids answer `404`.
+API: `GET /depositos`, `GET /deposito/{id}/exposicion`, `GET /deposito/{id}/ficha`, `GET /health`. Los depósitos excluidos responden `200` con `ranked: false` y el motivo de exclusión; los id desconocidos responden `404`.
 
-## Limitations
+## Limitaciones
 
-- Seismic zone is per comuna (NCh433 Table 4.1); in regions I-III and XI it is read from the standard's figure (about 0.1 degrees of uncertainty).
-- 54 deposit sizes are imputed by the median of their type and flagged as such.
-- HydroRIVERS omits small and dry streams, so proximity to water may be understated in the north.
-- Free Edition: Databricks Apps stop after 24 hours and compute has a daily quota; HydroSHEDS blocks Databricks, so the river layer is uploaded once by hand.
-- No physical stability data: no failure probability.
+- La zona sísmica es por comuna (NCh433, tabla 4.1); en las regiones I a III y XI se lee de la figura de la norma (unos 0,1 grados de incertidumbre).
+- 54 tamaños de depósito están imputados con la mediana de su tipo y quedan marcados como tales.
+- HydroRIVERS omite cursos pequeños y secos, así que la cercanía al agua puede quedar subestimada en el norte.
+- Free Edition: las Databricks Apps se apagan a las 24 horas y el cómputo tiene una cuota diaria; HydroSHEDS bloquea a Databricks, por lo que la capa de ríos se sube una vez a mano.
+- Sin datos de estabilidad física: no hay probabilidad de falla.
